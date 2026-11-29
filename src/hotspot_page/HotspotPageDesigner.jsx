@@ -5,8 +5,10 @@ import toast, { Toaster } from 'react-hot-toast';
 import {
   Palette, Type, LayoutTemplate, Image as ImageIcon, ToggleLeft,
   Upload, X, RefreshCw, Save, UploadCloud, Check, Smartphone, Tablet, Monitor,
-  Maximize2, Layers, GripVertical, ChevronUp, ChevronDown, Megaphone, Trash2
+  Maximize2, Layers, GripVertical, ChevronUp, ChevronDown, Megaphone, Trash2, LayoutGrid
 } from 'lucide-react';
+import HotspotTemplateGallery from './HotspotTemplateGallery';
+import { mergePreset } from './hotspotDesignTemplates';
 
 const subdomain = window.location.hostname.split('.')[0];
 const fullDomain = window.location.hostname;
@@ -342,8 +344,7 @@ export default function HotspotPageDesigner() {
   const [selectedRouter, setSelectedRouter] = useState('');
   const [showPublishConfirm, setShowPublishConfirm] = useState(false);
   const [activeTemplate, setActiveTemplate] = useState(null);
-
-  // preview state
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const [device, setDevice] = useState('mobile');
   const [previewHtml, setPreviewHtml] = useState('');
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -378,7 +379,7 @@ export default function HotspotPageDesigner() {
     setDesign(prev => ({ ...prev, color_scheme: key, theme: { ...COLOR_SCHEMES[key].theme } }));
   };
 
-  const applyTemplate = (key) => {
+    const applyTemplate = (key) => {
     const t = DESIGN_TEMPLATES[key];
     if (!t) return;
     setActiveTemplate(key);
@@ -388,8 +389,15 @@ export default function HotspotPageDesigner() {
       theme: { ...t.theme },
       typography: { ...t.typography },
       layout: { ...t.layout, section_order: prev.layout.section_order },
+      style: { preset: null },
     }));
     toast.success(`Applied "${t.label}" template`);
+  };
+
+  const applyPreset = (preset) => {
+    setActiveTemplate(null);
+    setDesign(prev => mergePreset(prev, preset));
+    toast.success(`Applied "${preset.label}" design`);
   };
 
   const loadDesign = useCallback(async () => {
@@ -620,6 +628,13 @@ export default function HotspotPageDesigner() {
   return (
     <>
       <Toaster />
+      <HotspotTemplateGallery
+        open={galleryOpen}
+        onClose={() => setGalleryOpen(false)}
+        design={design}
+        onApply={applyPreset}
+        headers={jsonHeaders}
+      />
       <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans">
         {/* Top bar */}
         <div className="sticky top-0 z-30 flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur">
@@ -672,6 +687,16 @@ export default function HotspotPageDesigner() {
 
                 {tab === 'templates' && (
                   <div className="max-w-md">
+                                        <button type="button" onClick={() => setGalleryOpen(true)}
+                      className="w-full mb-5 p-4 rounded-xl border border-slate-300 dark:border-slate-700 text-left hover:border-slate-500 dark:hover:border-slate-500 transition-colors flex items-center gap-3">
+                      <LayoutGrid size={20} className="shrink-0" />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold">Browse full designs</span>
+                        <span className="block text-xs text-slate-500 mt-0.5">
+                          Christmas, Halloween, hotel, restaurant, cafe, neon, corporate, government and more. Each is shown exactly as customers will see it.
+                        </span>
+                      </span>
+                    </button>
                     <h3 className="text-sm font-semibold mb-1 text-slate-700 dark:text-slate-300">Page Templates</h3>
                     <p className="text-xs text-slate-500 dark:text-slate-500 mb-4">
                       One-tap presets that set colors, typography, and layout together. Your logo, copy, and section toggles are kept as-is.
