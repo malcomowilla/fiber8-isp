@@ -376,7 +376,6 @@ const secondary = '#f59e0b';  // amber
 
 
 
-{data.data_usage && <DataUsage usage={data.data_usage} baseChart={baseChart} grid={grid} />}
 
 
       {data && (
@@ -390,6 +389,7 @@ const secondary = '#f59e0b';  // amber
             <Kpi label="Avg session" value={formatDuration(k.avg_session_seconds)} sub="per session" />
             <Kpi label="Routers up" value={`${k.routers_up}/${k.routers_total}`} sub="hotspot fleet" />
           </div>
+          {data.data_usage && <DataUsage usage={data.data_usage} baseChart={baseChart} grid={grid} />}
 
           {/* usage over time + top routers */}
           <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
