@@ -52,13 +52,27 @@ const pad = (n) => String(n).padStart(2, '0');
 
 /* ── small pieces ────────────────────────────────────────── */
 
-const Kpi = ({ label, value, sub }) => (
-  <div className="rounded-2xl border border-gray-200 bg-white p-4 font-sans shadow-sm dark:border-gray-800 dark:bg-gray-900">
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const PERIODS = [
+  { key: 'today', label: 'Today',      grad: 'from-sky-500 to-cyan-400',      text: 'text-sky-600 dark:text-sky-400',         bar: 'bg-sky-500' },
+  { key: 'week',  label: 'This week',  grad: 'from-violet-500 to-fuchsia-400', text: 'text-violet-600 dark:text-violet-400',   bar: 'bg-violet-500' },
+  { key: 'month', label: 'This month', grad: 'from-emerald-500 to-teal-400',   text: 'text-emerald-600 dark:text-emerald-400', bar: 'bg-emerald-500' },
+  { key: 'd90',   label: '90 days',    grad: 'from-amber-500 to-orange-400',   text: 'text-amber-600 dark:text-amber-400',     bar: 'bg-amber-500' },
+  { key: 'year',  label: 'This year',  grad: 'from-rose-500 to-pink-400',      text: 'text-rose-600 dark:text-rose-400',       bar: 'bg-rose-500' },
+];
+
+const Kpi = ({ label, value, sub, accent = 'from-indigo-500 to-sky-400' }) => (
+  <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 font-sans shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+    <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${accent}`} />
     <p className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">{label}</p>
     <p className="mt-2 text-2xl font-semibold tabular-nums text-gray-900 dark:text-gray-50">{value}</p>
     <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">{sub}</p>
   </div>
 );
+
+
+
 
 const Panel = ({ title, subtitle, children, className = '' }) => (
   <div className={`rounded-2xl border border-gray-200 bg-white p-4 font-sans shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:p-5 ${className}`}>
@@ -73,6 +87,121 @@ const Panel = ({ title, subtitle, children, className = '' }) => (
 const Empty = ({ text = 'No data for this range' }) => (
   <p className="py-8 text-center text-xs text-gray-400 dark:text-gray-500">{text}</p>
 );
+
+
+
+
+
+
+
+
+
+
+
+const DataUsage = ({ usage, baseChart, grid }) => {
+  const [selected, setSelected] = useState('all');
+  const current = selected === 'all' ? usage.totals : usage.routers.find((r) => r.name === selected) || usage.totals;
+  const maxYear = Math.max(1, ...usage.routers.map((r) => r.year));
+  const gb = (b) => +(b / 1024 ** 3).toFixed(2);
+
+  const monthly = {
+    series: [{ name: 'Data (GB)', data: current.months.map(gb) }],
+    options: {
+      chart: { ...baseChart, type: 'bar', height: 260 },
+      colors: ['#f43f5e'],
+      plotOptions: { bar: { columnWidth: '55%', borderRadius: 5, distributed: true } },
+      fill: { type: 'gradient', gradient: { type: 'vertical', shadeIntensity: 0.4, opacityFrom: 1, opacityTo: 0.7 } },
+      dataLabels: { enabled: false },
+      legend: { show: false },
+      grid: { borderColor: grid, strokeDashArray: 3 },
+      xaxis: { categories: MONTHS },
+      yaxis: { labels: { formatter: (v) => `${Math.round(v)} GB` } },
+      tooltip: { y: { formatter: (v) => `${v} GB` } },
+    },
+  };
+  // one color per month bar
+  monthly.options.colors = ['#6366f1','#8b5cf6','#d946ef','#ec4899','#f43f5e','#f97316',
+                            '#f59e0b','#84cc16','#10b981','#14b8a6','#06b6d4','#0ea5e9'];
+
+  return (
+    <div className="mt-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Data usage</h2>
+          <p className="text-xs text-gray-400 dark:text-gray-500">
+            {usage.tracking_since
+              ? `Tracked since ${new Date(usage.tracking_since + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`
+              : 'Tracking has just started, numbers fill in as routers are sampled'}
+          </p>
+        </div>
+        <select
+          value={selected}
+          onChange={(e) => setSelected(e.target.value)}
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+        >
+          <option value="all">All routers</option>
+          {usage.routers.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
+        </select>
+      </div>
+
+      {/* period cards */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        {PERIODS.map((p) => (
+          <div key={p.key} className={`rounded-2xl bg-gradient-to-br ${p.grad} p-4 text-white shadow-sm`}>
+            <p className="text-xs font-medium uppercase tracking-wide opacity-90">{p.label}</p>
+            <p className="mt-2 text-2xl font-bold tabular-nums">{formatBytes(current[p.key])}</p>
+            <p className="mt-1 text-xs opacity-80">{selected === 'all' ? 'all routers' : selected}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-5">
+        {/* monthly chart */}
+        <div className="lg:col-span-2">
+          <p className="mb-1 text-xs font-semibold text-gray-600 dark:text-gray-300">Monthly usage this year</p>
+          <ReactApexChart options={monthly.options} series={monthly.series} type="bar" height={260} />
+        </div>
+
+        {/* per-router table */}
+        <div className="overflow-x-auto lg:col-span-3">
+          <p className="mb-1 text-xs font-semibold text-gray-600 dark:text-gray-300">Per router (click a row to focus it)</p>
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500 dark:border-gray-800 dark:text-gray-400">
+                <th className="py-2 pr-3 font-medium">Router</th>
+                {PERIODS.map((p) => <th key={p.key} className={`py-2 pr-3 font-medium ${p.text}`}>{p.label}</th>)}
+              </tr>
+            </thead>
+            <tbody className="text-gray-800 dark:text-gray-100">
+              {usage.routers.map((r) => (
+                <tr
+                  key={r.name}
+                  onClick={() => setSelected(r.name)}
+                  className={`cursor-pointer border-b border-gray-100 last:border-0 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/60 ${selected === r.name ? 'bg-indigo-50 dark:bg-indigo-950/40' : ''}`}
+                >
+                  <td className="py-2.5 pr-3">
+                    <p className="font-medium">{r.name}</p>
+                    <div className="mt-1 h-1.5 w-28 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+                      <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-pink-500"
+                           style={{ width: `${Math.max(2, (r.year / maxYear) * 100)}%` }} />
+                    </div>
+                  </td>
+                  {PERIODS.map((p) => (
+                    <td key={p.key} className="py-2.5 pr-3 text-xs tabular-nums">{formatBytes(r[p.key])}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+
+
 
 /* ── main ────────────────────────────────────────────────── */
 
@@ -110,9 +239,8 @@ const HotspotAnalytics = () => {
 
   const fore = isDark ? '#9ca3af' : '#6b7280';
   const grid = isDark ? 'rgba(75,85,99,0.35)' : 'rgba(148,163,184,0.25)';
-  const primary = isDark ? '#e5e7eb' : '#374151';
-  const secondary = isDark ? '#6b7280' : '#9ca3af';
-
+ const primary = '#6366f1';    // indigo
+const secondary = '#f59e0b';  // amber
   const baseChart = useMemo(() => ({
     fontFamily: 'inherit',
     foreColor: fore,
@@ -160,8 +288,7 @@ const HotspotAnalytics = () => {
       })).reverse(),
       options: {
         chart: { ...baseChart, type: 'heatmap', height: 280 },
-        colors: [primary],
-        dataLabels: { enabled: false },
+        colors: ['#8b5cf6'],        dataLabels: { enabled: false },
         stroke: { width: 2, colors: [isDark ? '#111827' : '#ffffff'] },
         plotOptions: { heatmap: { radius: 3, enableShades: true, shadeIntensity: 0.6 } },
         xaxis: { labels: { rotate: 0, formatter: (v) => (Number(v) % 3 === 0 ? v : '') } },
@@ -169,7 +296,7 @@ const HotspotAnalytics = () => {
         grid: { padding: { top: 0 } },
       },
     };
-  }, [data, baseChart, primary, isDark]);
+  }, [data, baseChart, isDark]);
 
   const barOptions = (categories, color) => ({
     chart: { ...baseChart, type: 'bar', height: 240 },
@@ -197,7 +324,8 @@ const HotspotAnalytics = () => {
             </IconButton>
           </Tooltip>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-50">Hotspot analytics</h1>
+            <h1 className="text-2xl font-semibold tracking-tight
+             text-gray-900 dark:text-gray-50">Hotspot analytics</h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">Usage statistics</p>
           </div>
         </div>
@@ -245,6 +373,11 @@ const HotspotAnalytics = () => {
       {!data && loading && (
         <div className="flex justify-center py-24"><CircularProgress color="inherit" className="text-gray-500" /></div>
       )}
+
+
+
+{data.data_usage && <DataUsage usage={data.data_usage} baseChart={baseChart} grid={grid} />}
+
 
       {data && (
         <>
@@ -299,7 +432,7 @@ const HotspotAnalytics = () => {
 
             <Panel title="Session length">
               <ReactApexChart
-                options={barOptions(data.session_length.map((b) => b.label), primary)}
+                options={barOptions(data.session_length.map((b) => b.label), '#10b981')}
                 series={[{ name: 'Sessions', data: data.session_length.map((b) => b.count) }]}
                 type="bar"
                 height={240}
@@ -310,7 +443,7 @@ const HotspotAnalytics = () => {
           <div className="mt-4">
             <Panel title="Busiest hours">
               <ReactApexChart
-                options={barOptions(data.busiest_hours.map((_, h) => pad(h)), secondary)}
+                options={barOptions(data.busiest_hours.map((_, h) => pad(h)), '#f43f5e')}
                 series={[{ name: 'Sessions', data: data.busiest_hours }]}
                 type="bar"
                 height={240}
