@@ -161,11 +161,9 @@ export default function RecentHotspotPayments({ cable, subdomain, maxItems = 12 
       <div className="chart-panel rounded-2xl p-5">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <div className="flex items-center gap-2 mb-0.5">
-             
-              <span className="text-xs font-semibold text-emerald-500 dark:text-emerald-400 uppercase tracking-wider">Live</span>
-            </div>
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">Recent Hotspot Payments</h2>
+           
+            <h2 className="text-sm font-bold text-slate-900
+             dark:text-white">Recent Hotspot Payments</h2>
           </div>
           <div className="flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500">
             <Zap size={12} style={{ color: '#fbbf24' }} />

@@ -8,7 +8,7 @@ import { createConsumer } from "@rails/actioncable";
 import UiLoader from '../uiloader/UiLoader';
 import ReactApexChart from 'react-apexcharts';
 import {
-  ChevronRight, Ticket, AlarmClock, History, AlertTriangle, Eye, EyeOff,
+  ChevronRight, Ticket, AlarmClock, History, AlertTriangle, Eye, EyeOff, RefreshCw,
 } from 'lucide-react';
 
 import License from '../layout/License';
@@ -35,11 +35,13 @@ function useIsDarkMode() {
   return isDark;
 }
 
-// ── Minimal styles: skeleton + live pulse only ────────────────────────────────
+// ── Minimal styles: skeleton + live pulse + spinner ───────────────────────────
 const Styles = () => (
   <style>{`
     @keyframes shimmer { 0% { background-position: -600px 0; } 100% { background-position: 600px 0; } }
     @keyframes pulse-ring { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.2); opacity: 0; } }
+    @keyframes spin-refresh { to { transform: rotate(360deg); } }
+    .spin-refresh { animation: spin-refresh 0.8s linear infinite; }
     .skeleton {
       background: linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%);
       background-size: 600px 100%; animation: shimmer 1.5s infinite; border-radius: 8px;
@@ -212,6 +214,12 @@ const Analytics = () => {
   };
   const money = (v) => (showAmounts ? fmtKsh(v) : HIDDEN);
 
+  // Refresh state
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  // Bumping this remounts child sections that fetch their own data
+  const [refreshKey, setRefreshKey] = useState(0);
+
   // Live data
   const [totalBandwidth, setTotalBandwidth] = useState(0);
   const [totalDownload, setTotalDownload]   = useState(0);
@@ -302,7 +310,7 @@ const Analytics = () => {
   // ── Fetchers ────────────────────────────────────────────────────────────────
   const getJson = useCallback(async (url) => {
     try {
-      const res = await fetch(url, { headers });
+      const res = await fetch(url, { headers, cache: 'no-store' });
       return res.ok ? await res.json() : null;
     } catch (_) { return null; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -379,15 +387,49 @@ const Analytics = () => {
     if (d) setPncStats({ count: d.count ?? 0, amount: d.amount ?? 0, auto_eligible_count: d.auto_eligible_count ?? 0 });
   }, [getJson]);
 
+  // Refetch every REST endpoint (websocket subscriptions are NOT touched)
+  const refreshAll = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await Promise.all([
+        getCurrentHotspotPlan(),
+        getBandwidthStats(),
+        fetchTotalSubscribers(),
+        fetchRevenue(),
+        fetchOpenTickets(),
+        fetchInsights(),
+        fetchAccessPointStats(),
+        fetchPaidNotConnected(),
+      ]);
+      // remount children that fetch their own data (RecentHotspotPayments, ChurnRateSection)
+      setRefreshKey(k => k + 1);
+      setLastUpdated(new Date());
+    } finally {
+      setRefreshing(false);
+    }
+  }, [getCurrentHotspotPlan, getBandwidthStats, fetchTotalSubscribers, fetchRevenue,
+      fetchOpenTickets, fetchInsights, fetchAccessPointStats, fetchPaidNotConnected]);
+
+  const handleRefresh = (e) => {
+    e.stopPropagation();
+    if (!refreshing) refreshAll();
+  };
+
+  // Initial load
   useEffect(() => {
-    getCurrentHotspotPlan();
-    getBandwidthStats();
-    fetchTotalSubscribers();
-    fetchRevenue();
-    fetchOpenTickets();
-    fetchInsights();
-    fetchAccessPointStats();
-    fetchPaidNotConnected();
+    (async () => {
+      await Promise.all([
+        getCurrentHotspotPlan(),
+        getBandwidthStats(),
+        fetchTotalSubscribers(),
+        fetchRevenue(),
+        fetchOpenTickets(),
+        fetchInsights(),
+        fetchAccessPointStats(),
+        fetchPaidNotConnected(),
+      ]);
+      setLastUpdated(new Date());
+    })();
   }, [getCurrentHotspotPlan, getBandwidthStats, fetchTotalSubscribers, fetchRevenue,
       fetchOpenTickets, fetchInsights, fetchAccessPointStats, fetchPaidNotConnected]);
 
@@ -447,14 +489,24 @@ const Analytics = () => {
         <Suspense fallback={<div className="flex h-64 items-center justify-center"><UiLoader /></div>}>
 
           {/* ── Header ─────────────────────────────────────────────────────── */}
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
             <div>
               <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Network overview</h1>
               <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
                 {new Date().toLocaleDateString('en-KE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              {lastUpdated && (
+                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  Updated {lastUpdated.toLocaleTimeString('en-GB')}
+                </span>
+              )}
+              <button onClick={handleRefresh} disabled={refreshing}
+                className="flex items-center gap-2 text-sm font-medium px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-60 disabled:cursor-not-allowed">
+                <RefreshCw size={16} className={refreshing ? 'spin-refresh' : ''} />
+                {refreshing ? 'Refreshing...' : 'Refresh'}
+              </button>
               <button onClick={toggleAmounts}
                 className="flex items-center gap-2 text-sm font-medium px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
                 {showAmounts ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -651,7 +703,7 @@ const Analytics = () => {
               ))}
             </div>
 
-            <RecentHotspotPayments cable={cable} subdomain={subdomain} />
+            <RecentHotspotPayments key={`rhp-${refreshKey}`} cable={cable} subdomain={subdomain} />
           </Section>
 
           {/* ── Home internet revenue ──────────────────────────────────────── */}
@@ -713,7 +765,7 @@ const Analytics = () => {
           </Section>
 
           {/* ── Retention ──────────────────────────────────────────────────── */}
-          <ChurnRateSection subdomain={subdomain} />
+          <ChurnRateSection key={`churn-${refreshKey}`} subdomain={subdomain} />
         </Suspense>
       </div>
     </>
