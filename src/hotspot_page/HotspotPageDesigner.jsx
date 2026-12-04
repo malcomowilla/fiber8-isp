@@ -81,13 +81,15 @@ const DESIGN_TEMPLATES = {
 const FONT_OPTIONS = ['Plus Jakarta Sans', 'Inter', 'Poppins', 'Roboto', 'Space Grotesk',
    'Manrope', 'sans-serif', 'Helvetica', 'Arial', 'Times New Roman', 'Courier New', 'monospace'];
 
-const DEFAULT_SECTION_ORDER = ['packages', 'recover', 'voucher', 'mpesa'];
+const DEFAULT_SECTION_ORDER = ['packages', 'recover', 'voucher', 'mpesa', 'loyalty'];
 
 const SECTION_META = {
   packages: { label: 'Buy a Package',   hint: 'Package list and payment',     feature: 'show_packages' },
   recover:  { label: 'Recover Session', hint: 'Reconnect using phone number', feature: null },
   voucher:  { label: 'Have a Voucher?', hint: 'Enter a voucher code',         feature: 'show_voucher' },
   mpesa:    { label: 'M-Pesa Code',     hint: 'Paid but not connected',       feature: 'show_mpesa_code' },
+loyalty: { label: 'Loyalty Points', hint: 'Customers redeem points for free internet', feature: 'show_loyalty' },
+
 };
 
 const normalizeOrder = (order) => {
@@ -102,7 +104,7 @@ const DEFAULT_DESIGN = {
   layout: { card_width: 420, corner_radius: 24, section_order: DEFAULT_SECTION_ORDER },
   header: { show_logo: true, show_wifi_icon: true, logo_url: null, network_name: '', tagline: 'Connect to the internet' },
   footer: { support_label: 'Need help?', support_phone: '' },
-  features: { show_packages: true, show_voucher: true, show_mpesa_code: true, show_ads: true, show_free_trial: true, show_tv_plans: false },
+  features: { show_packages: true, show_voucher: true, show_mpesa_code: true, show_ads: true, show_free_trial: true, show_tv_plans: false, show_loyalty: true },
 };
 
 // ── Preview devices ─────────────────────────────────────────────────
@@ -913,6 +915,12 @@ export default function HotspotPageDesigner() {
                         onChange={v => set('features.show_ads', v)} />
                       <ToggleRow label="TV / Device Connect" description="Let customers pay to connect a smart TV or set-top box by MAC address — requires TV Plans to be created first" checked={design.features.show_tv_plans}
                         onChange={v => set('features.show_tv_plans', v)} />
+
+                        <ToggleRow label="Loyalty Points" description="Let customers check points and claim free internet. Needs loyalty enabled in loyalty settings and at least one redeemable package"
+  checked={design.features.show_loyalty !== false}
+  onChange={v => set('features.show_loyalty', v)} />
+
+  
                     </div>
                     <p className="text-xs text-slate-500 dark:text-slate-500 mt-3">
                       Any ad you've enabled under Hotspot Marketing → Ads will load live in the preview on the right whenever this is on. Free trial cards only appear for packages you've flagged as free-trial-eligible. Views there don't count toward your ad analytics.
