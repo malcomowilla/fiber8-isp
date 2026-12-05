@@ -413,6 +413,7 @@ export default function HotspotPageDesigner() {
             header: { ...DEFAULT_DESIGN.header, ...(data.page_design.header || {}) },
             footer: { ...DEFAULT_DESIGN.footer, ...(data.page_design.footer || {}) },
             layout: { ...DEFAULT_DESIGN.layout, ...(data.page_design.layout || {}) },
+            features: { ...DEFAULT_DESIGN.features, ...(data.page_design.features || {}) }, 
           });
           if (data.page_design.header?.logo_url) setLogoPreview(data.page_design.header.logo_url);
         }
@@ -920,7 +921,7 @@ export default function HotspotPageDesigner() {
   checked={design.features.show_loyalty !== false}
   onChange={v => set('features.show_loyalty', v)} />
 
-  
+
                     </div>
                     <p className="text-xs text-slate-500 dark:text-slate-500 mt-3">
                       Any ad you've enabled under Hotspot Marketing → Ads will load live in the preview on the right whenever this is on. Free trial cards only appear for packages you've flagged as free-trial-eligible. Views there don't count toward your ad analytics.
