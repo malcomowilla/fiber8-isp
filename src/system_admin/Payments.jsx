@@ -4,6 +4,7 @@ import { Chip, Paper, Typography } from '@mui/material';
 import { SearchOutlined as SearchIcon } from '@mui/icons-material';
 import toast, { Toaster } from 'react-hot-toast';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
+import PaymentsOverview from './PaymentsOverview'
 
 const statusColors = {
   completed: 'success',
@@ -97,7 +98,9 @@ const Payments = () => {
   return (
     <>
       <Toaster />
+
       <ThemeProvider theme={tableTheme}>
+        <PaymentsOverview />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
             <p className="text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500">Total received</p>
