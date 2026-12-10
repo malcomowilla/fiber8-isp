@@ -1,3 +1,4 @@
+// src/components/MarketAdmin.jsx  (system admin: verify buyers, approve listings, see payments)
 import React, { useState, useEffect, useCallback } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 
@@ -7,6 +8,8 @@ const call = async (url, method = 'GET', body) => {
   if (!res.ok) throw new Error(data?.error || 'Failed');
   return data;
 };
+
+const fmt = (iso) => (iso ? new Date(iso).toLocaleString('en-KE', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
 
 const Stat = ({ label, value }) => (
   <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4">
@@ -45,7 +48,7 @@ export default function MarketAdmin() {
         <Stat label="Buyers to verify" value={stats?.buyers_pending} />
         <Stat label="Listings to review" value={stats?.listings_to_review} />
         <Stat label="Live now" value={stats?.live} />
-        <Stat label="Revenue this month" value={stats && `KES ${stats.revenue_this_month.toLocaleString()}`} />
+        <Stat label="Paid this month" value={stats && `KES ${stats.revenue_this_month.toLocaleString()}`} />
       </div>
 
       <div className="flex gap-2">
@@ -78,38 +81,44 @@ export default function MarketAdmin() {
         </div>
       ))}
 
-      {tab === 'listings' && listings.map((l) => (
-        <div key={l.id} className="rounded-xl border border-slate-200 dark:border-slate-800 p-4">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <p className="font-semibold">{l.title} <span className="text-xs text-slate-400">· {l.plan}</span></p>
-              <p className="text-sm text-slate-500">{l.company} ({l.buyer_status}) · {l.material}{l.price ? ` · KSh ${l.price}/${l.unit}` : ''} · {l.areas || 'all areas'} · {l.contact_phone}</p>
-              <p className="text-xs text-slate-400">
-                {l.paid_at ? `Paid ${l.payment_reference}` : `Unpaid, KSh ${Number(l.amount_due).toLocaleString()} due`}
-                {l.ends_on ? ` · live until ${l.ends_on}` : ''} · {l.views_count} views · {l.contacts_count} contacts · {l.reports_count} reports
-              </p>
-              {l.description && <p className="mt-1 text-sm">{l.description}</p>}
+      {tab === 'listings' && listings.map((l) => {
+        const startsTrial = l.status === 'pending_review' && l.trial_requested && !l.paid_at && !l.approved_at;
+        return (
+          <div key={l.id} className="rounded-xl border border-slate-200 dark:border-slate-800 p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="font-semibold">{l.title} {l.plan === 'featured' && <span className="rounded bg-amber-100 px-1.5 text-xs text-amber-800">Sponsored</span>}</p>
+                <p className="text-sm text-slate-500">{l.company} ({l.buyer_status}) · {l.material}{l.price ? ` · KSh ${l.price}/${l.unit}` : ''} · {l.areas || 'all areas'} · {l.contact_phone}</p>
+                <p className="text-xs text-slate-400">
+                  {l.paid_at ? `Paid KSh ${Number(l.amount_due).toLocaleString()} (${l.billing === 'monthly' ? 'monthly' : `${l.days} days`}), ref ${l.payment_reference}` : l.trial_requested ? 'Asked for the free 12 hours, not paid' : `Unpaid, KSh ${Number(l.amount_due).toLocaleString()} due`}
+                  {l.ends_at ? ` · ${l.on_free_trial ? 'free trial' : 'live'} until ${fmt(l.ends_at)}` : ''} · {l.views_count} views · {l.contacts_count} contacts · {l.reports_count} reports
+                </p>
+                {l.description && <p className="mt-1 text-sm">{l.description}</p>}
+              </div>
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{l.status.replace('_', ' ')}</span>
             </div>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{l.status.replace('_', ' ')}</span>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {l.status === 'pending_review' && <>
+                <button className={`${btn} bg-emerald-600 text-white`}
+                  onClick={() => run(`/api/market_admin/listings/${l.id}/approve`, 'POST', null, startsTrial ? 'Approved. Their free 12 hours started now' : 'Approved, now live')}>
+                  {startsTrial ? 'Approve (starts free 12 hours)' : 'Approve'}
+                </button>
+                <button className={`${btn} bg-red-100 text-red-700`}
+                  onClick={() => { const r = window.prompt('Reason for rejecting'); if (r) run(`/api/market_admin/listings/${l.id}/reject`, 'POST', { reason: r }, 'Rejected'); }}>Reject</button>
+              </>}
+              {!l.paid_at && l.status !== 'rejected' &&
+                <button className={`${btn} bg-blue-600 text-white`}
+                  onClick={() => { const r = window.prompt('M-Pesa receipt / reference for the money you received outside the app'); if (r) run(`/api/market_admin/listings/${l.id}/mark_paid`, 'POST', { reference: r }, 'Marked paid'); }}>Mark paid (cash / manual)</button>}
+              {['approved', 'paused'].includes(l.status) &&
+                <button className={`${btn} bg-slate-200`} onClick={() => run(`/api/market_admin/listings/${l.id}/extend`, 'POST', null, 'Extended 30 days')}>Extend 30 days</button>}
+              {l.status === 'approved' && <button className={`${btn} bg-slate-200`} onClick={() => run(`/api/market_admin/listings/${l.id}/pause`, 'POST', null, 'Paused')}>Pause</button>}
+              <button className={`${btn} bg-amber-100 text-amber-800`} onClick={() => run(`/api/market_admin/listings/${l.id}/feature`, 'POST', null, 'Sponsored label toggled')}>
+                {l.plan === 'featured' ? 'Remove Sponsored' : 'Make Sponsored'}
+              </button>
+            </div>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {!l.paid_at && <>
-              <button className={`${btn} bg-blue-600 text-white`}
-                onClick={() => { const r = window.prompt('M-Pesa receipt / reference'); if (r) run(`/api/market_admin/listings/${l.id}/mark_paid`, 'POST', { reference: r }, 'Marked paid'); }}>Mark paid</button>
-              <button className={`${btn} bg-slate-200`} onClick={() => run(`/api/market_admin/listings/${l.id}/grant_free`, 'POST', null, 'Free month granted')}>Free month</button>
-            </>}
-            {l.status === 'pending_review' && <>
-              <button className={`${btn} bg-emerald-600 text-white`} onClick={() => run(`/api/market_admin/listings/${l.id}/approve`, 'POST', null, 'Approved, now live')}>Approve</button>
-              <button className={`${btn} bg-red-100 text-red-700`}
-                onClick={() => { const r = window.prompt('Reason for rejecting'); if (r) run(`/api/market_admin/listings/${l.id}/reject`, 'POST', { reason: r }, 'Rejected'); }}>Reject</button>
-            </>}
-            {['approved', 'expired', 'paused'].includes(l.status) && l.paid_at &&
-              <button className={`${btn} bg-slate-200`} onClick={() => run(`/api/market_admin/listings/${l.id}/extend`, 'POST', null, 'Extended 30 days')}>Extend 30 days</button>}
-            {l.status === 'approved' && <button className={`${btn} bg-slate-200`} onClick={() => run(`/api/market_admin/listings/${l.id}/pause`, 'POST', null, 'Paused')}>Pause</button>}
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
-
