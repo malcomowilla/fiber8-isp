@@ -1,7 +1,5 @@
 import DeleteIcon from '@mui/icons-material/Delete';
-
 import EditIcon from '@mui/icons-material/Edit';
-
 import { IconButton, Typography,
   Box,
   Button, 
@@ -39,14 +37,10 @@ import { useEffect } from 'react';
 import DeleteHotspotPackage from '../delete/DeleteHotspotPackage'
 import {useApplicationSettings} from '../settings/ApplicationSettings'
 import { RiHotspotLine } from "react-icons/ri";
-
 import dayjs from 'dayjs';
 import { useDebounce } from 'use-debounce';
-
-import CircularProgress from "@mui/material/CircularProgress"; // Import CircularProgress for loading animation
-
+import CircularProgress from "@mui/material/CircularProgress"; 
 import { useMemo } from 'react';
-
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { Chip, Tooltip } from '@mui/material';
 

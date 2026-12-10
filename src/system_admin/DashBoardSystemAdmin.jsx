@@ -52,6 +52,9 @@ import ProxmoxDashboard from './ProxmoxDashboard';
 import CollectorRegistrations from './CollectorRegistrations';
 import AccessApplications from './AccessApplications';
 import HowToRegIcon from '@mui/icons-material/HowToReg';
+import MarketAdmin from './MarketAdmin';
+import StorefrontIcon from '@mui/icons-material/Storefront';
+
 
 const NAV_SECTIONS = [
   {
@@ -78,6 +81,15 @@ const NAV_SECTIONS = [
       { value: 18, label: 'Collector registrations', Icon: AppRegistrationIcon },
     ],
   },
+
+{
+    label: 'Marketplace',
+    items: [
+      { value: 20, label: 'Buyers & listings', Icon: StorefrontIcon },
+    ],
+  },
+
+
   {
     label: 'Plans & network',
     items: [
@@ -129,6 +141,7 @@ const PAGE_TITLES = {
   17: 'SMS Credit Purchases',
   18: 'TakaPick · Collector Registrations',
   19: 'Access Applications',
+  20: 'Marketplace · Buyers & Listings'
 };
 
 const PlatformSmsBalanceCard = () => {
@@ -481,6 +494,7 @@ const DashboardSytemAdmin = () => {
                       {value === 17 && <SmsWalletPurchases />}
                       {value === 18 && <CollectorRegistrations />}
                       {value === 19 && <AccessApplications />}
+                      {value === 20 && <MarketAdmin />}
                     </motion.div>
                   )}
                 </AnimatePresence>
