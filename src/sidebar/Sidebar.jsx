@@ -994,6 +994,7 @@ import {
 import { LuTv } from "react-icons/lu";
 import SupportAgentIcon from '@mui/icons-material/SupportAgent';
 import BlockIcon from '@mui/icons-material/Block';
+import GppGoodOutlinedIcon from '@mui/icons-material/GppGoodOutlined';
 
 
 const Sidebar = () => {
@@ -1178,6 +1179,12 @@ const Sidebar = () => {
           icon: <IconChip tint="text-red-600"><Stethoscope size={17} /></IconChip>,
           label: t('sidebar.troubleshooting'),
           path: "/admin/network-troubleshooting"
+        },
+
+                {
+          icon: <IconChip><GppGoodOutlinedIcon style={{ fontSize: 17 }} /></IconChip>,
+          label: t('sidebar.secureNet', 'SecureNet DNS'),
+          path: "/admin/securenet"
         }
       ]
     },

@@ -20,7 +20,8 @@ import { IoWifiOutline } from "react-icons/io5";
 import { FaLongArrowAltUp, FaLongArrowAltDown } from "react-icons/fa";
 import { LuCalendar1 } from "react-icons/lu";
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { Select, MenuItem, InputLabel, Stack, Divider, CircularProgress, Chip } from "@mui/material";
+import { Select, MenuItem, InputLabel, Stack, Divider,
+   CircularProgress, Chip, Switch } from "@mui/material";
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import DataUsageIcon from '@mui/icons-material/DataUsage';
 import {
@@ -747,6 +748,42 @@ function FreeTrialSection({ hotspotPackage, setHotspotPackage }) {
   );
 }
 
+
+
+
+
+// ─── SecureNet Section ────────────────────────────────────────────────────────
+function SecureNetSection({ hotspotPackage, setHotspotPackage }) {
+  const on = !!hotspotPackage.securenet;
+  return (
+    <div className="mt-6 rounded-xl border-2 border-gray-200 overflow-hidden font-sans">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+        <div>
+          <p className="text-sm font-semibold text-gray-800">🛡️ SecureNet package</p>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Customers who buy this get DNS protection (AdGuard): adult/malware blocking, Safe Search, fewer ads.
+          </p>
+        </div>
+        <Switch
+          checked={on}
+          onChange={(e) => setHotspotPackage((prev) => ({ ...prev, securenet: e.target.checked }))}
+        />
+      </div>
+      {on && (
+        <div className="px-4 py-4 text-sm text-gray-700 space-y-2">
+          <p>Price it 10 to 25% above the same normal package, because it carries extra value (protection and fewer ads).</p>
+          <p>Use a weekly (7 days) or monthly (30 days) time limit. The package is shown first on the hotspot page with a SecureNet badge and a list of what it protects.</p>
+          <p>Requires SecureNet DNS to be set up and its router rules applied on this package's router.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+
+
+
 // ─── EditHotspotPackage ───────────────────────────────────────────────────────
 const EditHotspotPackage = ({
   handleClose,
@@ -978,6 +1015,7 @@ const EditHotspotPackage = ({
                 loadingRouters={loadingRouters}
                 routers={routers}
                 selectedRouter={selectedRouter}
+
                 handleRouterChange={handleRouterChange}
                 routerDetails={routerDetails}
               />
@@ -1105,6 +1143,14 @@ const EditHotspotPackage = ({
                   setHotspotPackage={setHotspotPackage}
                 />
               )}
+
+                            {/* ── SecureNet ── */}
+              <SecureNetSection
+                hotspotPackage={hotspotPackage}
+                setHotspotPackage={setHotspotPackage}
+              />
+
+              {/* ── Free Trial ── */}
 
               {/* ── Free Trial ── */}
               <FreeTrialSection
