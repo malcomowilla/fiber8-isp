@@ -547,3 +547,9 @@ const EmptyRow = ({ label }) => (
 )
 
 export default HotspotLoyaltyCustomers
+
+
+
+
+
+

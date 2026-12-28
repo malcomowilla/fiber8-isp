@@ -1445,7 +1445,7 @@ const Sidebar = () => {
     } catch (error) {
       toast.error(t('sidebar.companySettingsError'));
     }
-  }, [subdomain, setCompanySettings]);
+  }, [subdomain, setCompanySettings, t]);
 
   useEffect(() => {
     handleGetCompanySettings();
@@ -1612,7 +1612,7 @@ const Sidebar = () => {
         transition={{ duration: 0.3, ease: "easeInOut" }}
         // font-sans resolves to var(--font-sans) — appearance-settings font
         // changes (applyTheme -> --font-sans on <html>) apply here live.
-        className="fixed top-0 left-0 h-screen bg-white
+        className="fixed top-0 left-0 h-screen bg-white dark:bg-gray-800
          shadow-xl shadow-black/5 ring-1 ring-gray-200
          overflow-hidden flex flex-col text-gray-800 font-sans z-50"
       >
