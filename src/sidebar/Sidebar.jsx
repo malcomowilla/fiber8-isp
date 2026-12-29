@@ -1773,7 +1773,7 @@ const Sidebar = () => {
             <div className="text-xs text-gray-400 text-center">
               <p>© {new Date().getFullYear()} {company_name || "Owitech"}</p>
               <p className="mt-1 inline-block px-2 py-0.5 rounded-full
-               bg-gray-100 text-gray-500 dark:text-gray-300">
+               bg-gray-100 text-gray-500 dark:text-black">
                 {APP_VERSION}
               </p>
             </div>
