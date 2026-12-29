@@ -931,10 +931,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from 'react-i18next';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
-
 import CellTowerIcon from '@mui/icons-material/CellTower';
 import PaymentsIcon from '@mui/icons-material/Payments';
-
 import RouterIcon from '@mui/icons-material/Router';
 import SensorsIcon from '@mui/icons-material/Sensors';
 import WifiIcon from '@mui/icons-material/Wifi';
@@ -1490,7 +1488,8 @@ const Sidebar = () => {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 6 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-gray-900/95
+                  className="absolute left-full ml-3 top-1/2 -translate-y-1/2
+                   bg-gray-900/95
                   backdrop-blur-sm text-white text-sm px-3 py-1.5 rounded-lg shadow-xl
                   ring-1 ring-white/10 whitespace-nowrap z-50 font-sans"
                 >
@@ -1577,7 +1576,8 @@ const Sidebar = () => {
                         >
                           <Link
                             to={subItem.path}
-                            className={`group flex items-center gap-2.5 py-2 px-2.5 rounded-lg
+                            className={`group flex items-center gap-2.5 py-2 px-2.5 
+                              rounded-lg
                              transition-colors duration-150 ${
                               isActive(subItem.path)
                                 ? 'bg-gray-100 text-gray-900'
@@ -1649,7 +1649,8 @@ const Sidebar = () => {
                     setSeeSideBar(!seeSidebar);
                     collapseAllMenus();
                   }}
-                  className="p-2 rounded-lg hover:bg-gray-100 transition-colors shrink-0"
+                  className="p-2 rounded-lg hover:bg-gray-100
+                   transition-colors shrink-0"
                 >
                   <MdMenuOpen className="w-6 h-6 text-gray-500" />
                 </motion.button>
@@ -1699,7 +1700,8 @@ const Sidebar = () => {
         >
 
           {!seeSidebar && (
-            <div className="text-xs uppercase text-gray-400 font-semibold
+            <div className="text-xs uppercase text-gray-400 dark:text-white 
+            font-semibold
               mb-2 tracking-wider px-1">
               {t('sidebar.menu')}
             </div>
@@ -1711,6 +1713,7 @@ const Sidebar = () => {
           <div className={`mt-6 ${seeSidebar ? 'px-0' : 'px-0'}`}>
             {!seeSidebar && (
               <div className="text-xs uppercase text-gray-400
+              dark:text-white
               font-semibold mb-2 tracking-wider px-1">
                 {t('sidebar.quickLinks')}
               </div>
