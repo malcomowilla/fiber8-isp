@@ -1770,8 +1770,9 @@ const Sidebar = () => {
             className="p-4 border-t border-gray-200"
           >
             <div className="text-xs text-gray-400 text-center">
-              <p>© {new Date().getFullYear()} {company_name || "Aitechs"}</p>
-              <p className="mt-1 inline-block px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
+              <p>© {new Date().getFullYear()} {company_name || "Owitech"}</p>
+              <p className="mt-1 inline-block px-2 py-0.5 rounded-full
+               bg-gray-100 text-gray-500 dark:text-gray-300">
                 {APP_VERSION}
               </p>
             </div>
@@ -1819,7 +1820,8 @@ const Sidebar = () => {
                 <button
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="flex-1 py-2.5 px-4 rounded-lg text-sm font-medium text-white
+                  className="flex-1 py-2.5 px-4 rounded-lg text-sm font-medium
+                   text-white
                     bg-red-600 hover:bg-red-700 transition-colors
                     disabled:opacity-70 disabled:cursor-not-allowed
                     flex items-center justify-center gap-2"
