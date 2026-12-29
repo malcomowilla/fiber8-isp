@@ -1491,7 +1491,8 @@ const Sidebar = () => {
                   transition={{ duration: 0.15 }}
                   className="absolute left-full ml-3 top-1/2 -translate-y-1/2
                    bg-gray-900/95
-                  backdrop-blur-sm text-white text-sm px-3 py-1.5 rounded-lg shadow-xl
+                  backdrop-blur-sm text-white text-sm px-3 py-1.5 rounded-lg 
+                  shadow-xl
                   ring-1 ring-white/10 whitespace-nowrap z-50 font-sans"
                 >
                   {menu.label}
@@ -1546,8 +1547,8 @@ const Sidebar = () => {
                   rounded-r-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
               )}
               <div className="flex items-center gap-3">
-                <span className="flex-shrink-0 text-gray-600">{menu.icon}</span>
-                <span className="text-sm font-medium text-gray-800">{menu.label}</span>
+                <span className="flex-shrink-0 text-gray-600 dark:text-white">{menu.icon}</span>
+                <span className="text-sm font-medium text-gray-800 dark:text-white">{menu.label}</span>
               </div>
               {menu.subItems && (
                 <span className="text-gray-400 transition-transform duration-200">
