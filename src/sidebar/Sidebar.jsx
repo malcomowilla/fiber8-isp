@@ -1636,7 +1636,8 @@ const Sidebar = () => {
                   <motion.span
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="font-display font-bold text-gray-900 text-base truncate"
+                    className="font-display font-bold text-gray-900
+                     text-base truncate dark:text-gray-100"
                     style={{ fontStyle: 'var(--font-style-display)' }}
                   >
                     {company_name || "Owitech"}
