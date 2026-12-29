@@ -1524,7 +1524,7 @@ const Sidebar = () => {
                     onClick={() => window.innerWidth < 1080 && setSeeSideBar(true)}
                   >
                     <span className="flex-shrink-0">{subItem.icon}</span>
-                    <span className="text-sm">{subItem.label}</span>
+                    <span className="text-sm dark:text-white">{subItem.label}</span>
                   </Link>
                 ))}
               </motion.div>
