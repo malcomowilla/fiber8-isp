@@ -1476,7 +1476,8 @@ const Sidebar = () => {
               <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1
                 rounded-r-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
             )}
-            <div className="flex items-center justify-center w-6 h-6 mx-auto text-gray-600">
+            <div className="flex items-center justify-center w-6 h-6 
+            mx-auto text-gray-600 dark:text-white">
               {menu.icon}
             </div>
 
@@ -1664,7 +1665,7 @@ const Sidebar = () => {
                   className="h-9 w-9 rounded-full border-2 border-gray-200
                    ring-2 ring-emerald-500/20 object-cover"
                   src={logo_preview || "/images/owitech-logo.png"}
-                  alt={company_name || "Aitechs"}
+                  alt={company_name || "Owitech"}
                   onError={(e) => { e.target.src = "/images/owitech-logo.png"; }}
                 />
                 <motion.button
@@ -1738,7 +1739,7 @@ const Sidebar = () => {
                       <motion.span
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="text-sm text-gray-700"
+                        className="text-sm text-gray-700 dark:text-white"
                       >
                         {link.label}
                       </motion.span>
