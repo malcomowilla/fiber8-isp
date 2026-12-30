@@ -987,7 +987,8 @@ import {
   ShieldCheck, Users as UsersIcon, Stethoscope,
    Award,
    HelpCircle,
-   Network
+   Network,
+   Megaphone
 } from 'lucide-react'
 import { LuTv } from "react-icons/lu";
 import SupportAgentIcon from '@mui/icons-material/SupportAgent';
@@ -1282,6 +1283,13 @@ const Sidebar = () => {
           label: t('sidebar.promotions'),
           path: "/admin/hotspot-promotions"
         },
+
+
+         {
+          icon: <IconChip tint="text-amber-600"><Megaphone size={17} /></IconChip>,
+          label: 'App Broadcast',
+          path: "/admin/"
+        },
         {
           icon: <IconChip><LuLayoutTemplate size={17} /></IconChip>,
           label: t('sidebar.templates'),
@@ -1551,7 +1559,8 @@ const Sidebar = () => {
                 <span className="text-sm font-medium text-gray-800 dark:text-white">{menu.label}</span>
               </div>
               {menu.subItems && (
-                <span className="text-gray-400 transition-transform duration-200">
+                <span className="text-gray-400 transition-transform
+                 duration-200">
                   {isOpen ? <KeyboardArrowUpSharpIcon fontSize="small" /> : <KeyboardArrowDownSharpIcon fontSize="small" />}
                 </span>
               )}
