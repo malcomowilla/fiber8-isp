@@ -1288,7 +1288,7 @@ const Sidebar = () => {
          {
           icon: <IconChip tint="text-amber-600"><Megaphone size={17} /></IconChip>,
           label: 'App Broadcast',
-          path: "/admin/"
+          path: "/admin/hotspot-app-broadcast"
         },
         {
           icon: <IconChip><LuLayoutTemplate size={17} /></IconChip>,

@@ -457,6 +457,10 @@ useEffect(() => {
                   location.pathname !== '/admin/hotspot-blocked-customers' &&
                   location.pathname !== '/admin/securenet' &&
                   
+                  
+                  location.pathname !== '/admin/hotspot-app-broadcast' &&
+                  
+                  
                                       
                                       
 
@@ -539,6 +543,10 @@ location.pathname !== '/admin/network-map' &&
  location.pathname !== '/admin/renew-license' &&
  location.pathname !== '/admin/hotspot-blocked-customers' &&
  location.pathname !== '/admin/securenet' &&
+ location.pathname !== '/admin/hotspot-app-broadcast' &&
+                  
+                  
+
 <div
  onClick={() => {
             setShowMenu1(false)
@@ -666,6 +674,7 @@ location.pathname !== '/admin/onu-details' && location.pathname !== '/admin/node
       location.pathname !== '/admin/renew-license' &&
       location.pathname !== '/admin/hotspot-blocked-customers' &&
       location.pathname !== '/admin/securenet' &&
+      location.pathname !== '/admin/hotspot-app-broadcast' &&
 <div 
  onClick={() => {
             setShowMenu1(false)
@@ -782,6 +791,7 @@ location.pathname !== '/admin/solved-tickets' && location.pathname !== '/admin/u
                      location.pathname !== '/admin/renew-license' &&
                      location.pathname !== '/admin/hotspot-blocked-customers' &&
                      location.pathname !== '/admin/securenet' &&
+                     location.pathname !== '/admin/hotspot-app-broadcast' &&
            <div
             onClick={() => {
             setShowMenu1(false)
