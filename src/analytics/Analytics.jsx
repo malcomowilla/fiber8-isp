@@ -15,6 +15,7 @@ import License from '../layout/License';
 import ChurnRateSection from './ChurnRateSection';
 import NotificationCenter from './NotificationCenter';
 import RecentHotspotPayments from './RecentHotspotPayments';
+import HotspotAppCard from './HotspotAppCard';
 
 const cable = createConsumer(`wss://${window.location.hostname}/cable`);
 
@@ -515,6 +516,9 @@ const Analytics = () => {
               <NotificationCenter />
             </div>
           </div>
+
+
+          <HotspotAppCard />
 
           {/* ── Today at a glance: revenue · traffic · customers ───────────── */}
           <Section title="Today at a glance" description="Money coming in, internet traffic, and customers online">
